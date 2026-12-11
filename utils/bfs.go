@@ -42,31 +42,29 @@ func NewBFS[T comparable]() *BreadthFirstSearch[T] {
 // if the final node is not found.
 func (b *BreadthFirstSearch[T]) Run(g Graph[T]) (T, error) {
 	initState := g.GetInitial()
+
 	b.Queue = append(b.Queue, initState)
 	b.Distance[initState] = 0
+	b.Visited[initState] = true
 
-	// Do bfs
 	for len(b.Queue) > 0 {
 		s := b.Queue[0]
 		b.Queue = b.Queue[1:]
-		d := b.Distance[s]
 
-		if b.Visited[s] {
-			continue
+		if g.IsFinal(s) {
+			return s, nil
 		}
-		b.Visited[s] = true
+
+		d := b.Distance[s]
 
 		for _, ns := range g.GetNeighbors(s) {
 			if b.Visited[ns] {
 				continue
 			}
 
+			b.Visited[ns] = true
 			b.Distance[ns] = d + 1
 			b.Previous[ns] = s
-			if g.IsFinal(ns) {
-				return ns, nil
-			}
-
 			b.Queue = append(b.Queue, ns)
 		}
 	}
